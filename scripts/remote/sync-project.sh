@@ -100,16 +100,16 @@ fi
 cd "${PROJECT_DIR}"
 
 # Verify that the Android Gradle project is present.
-[[ -f "./gradlew" ]] || \
-    die "Repository does not contain ./gradlew. This does not appear to be a complete Gradle project."
+# [[ -f "./gradlew" ]] || \
+#     die "Repository does not contain ./gradlew. This does not appear to be a complete Gradle project."
 
-[[ -f "./settings.gradle" || -f "./settings.gradle.kts" ]] || \
-    warn "No settings.gradle/settings.gradle.kts found."
+# [[ -f "./settings.gradle" || -f "./settings.gradle.kts" ]] || \
+#     warn "No settings.gradle/settings.gradle.kts found."
 
 [[ -d "./app" ]] || \
     warn "No ./app directory found. Verify that this is the intended Android project."
 
-chmod +x ./gradlew
+# chmod +x ./gradlew
 
 echo
 echo "============================================================"

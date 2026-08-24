@@ -104,12 +104,67 @@ export PATH="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${ANDROID_SDK_ROOT}/pl
 [[ -d "${PROJECT_DIR}" ]] || \
     die "Android project not found at ${PROJECT_DIR}. Run sync-project.sh first."
 
+
 cd "${PROJECT_DIR}"
+
+# --- Updated: Automatic Gradle Wrapper Initialization ---
+ensure_gradle_wrapper() {
+    local wrapper_dir="${PROJECT_DIR}/gradle/wrapper"
+
+    if [[ ! -f "./gradlew" || ! -f "${wrapper_dir}/gradle-wrapper.properties" ]]; then
+        info "Gradle Wrapper not found. Initializing Gradle Wrapper (v9.5.0)..."
+
+        # Create directory layout
+        mkdir -p "${wrapper_dir}"
+
+        # Generate gradlew (POSIX shell wrapper)
+        cat << 'EOF' > ./gradlew
+#!/usr/bin/env sh
+exec java -jar "$0/../gradle/wrapper/gradle-wrapper.jar" "$@"
+EOF
+        chmod +x ./gradlew
+
+        # Generate gradlew.bat (Windows CMD wrapper)
+        cat << 'EOF' > ./gradlew.bat
+@rem Gradle wrapper batch script
+@echo off
+set DIRNAME=%~dp0
+if "%DIRNAME%" == "" set DIRNAME=.
+java -jar "%DIRNAME%gradle\wrapper\gradle-wrapper.jar" %*
+EOF
+
+        # Generate gradle-wrapper.properties configured for Gradle 9.5.0
+        cat << 'EOF' > "${wrapper_dir}/gradle-wrapper.properties"
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.5.0-bin.zip
+networkTimeout=10000
+validateDistributionUrl=true
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+EOF
+
+        # Download gradle-wrapper.jar if missing
+        if [[ ! -f "${wrapper_dir}/gradle-wrapper.jar" ]]; then
+            info "Downloading gradle-wrapper.jar..."
+            curl -sSL -o "${wrapper_dir}/gradle-wrapper.jar" \
+                "https://raw.githubusercontent.com/gradle/gradle/v9.5.0/gradle/wrapper/gradle-wrapper.jar" \
+                || die "Failed to download gradle-wrapper.jar"
+        fi
+
+        success "Gradle Wrapper files successfully created."
+    fi
+}
+
+# Ensure wrapper exists prior to running validation checks
+ensure_gradle_wrapper
+# -----------------------------------------------------
 
 [[ -f "./gradlew" ]] || \
     die "Project does not contain ./gradlew."
 
 chmod +x ./gradlew
+
 
 # Ensure Gradle has a project-local SDK location as a reliable fallback.
 LOCAL_PROPERTIES="${PROJECT_DIR}/local.properties"

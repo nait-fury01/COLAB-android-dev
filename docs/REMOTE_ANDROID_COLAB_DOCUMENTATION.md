@@ -1,22 +1,19 @@
 # Remote Android Development on Google Colab
-## Three-Notebook Architecture Documentation
+## Three-Script Architecture Documentation
 
-This document describes the three Colab notebooks that implement the remote Android development workflow:
+This document describes the three Colab scripts that implement the remote Android development workflow:
 
-1. `setup-android-colab.ipynb`
-2. `sync-project.ipynb`
-3. `android-build.ipynb`
-4. `MasterBuild.ipynb`: orchestration layer** that unifies execution in Colab.
+1. `setup-android-colab.sh` - environment setup
+2. `sync-project.sh` - Git/project synchronization
+3. `android-build.sh` - Gradle/build/test operations
+4. `MasterBuild.sh`- orchestration layer that unifies execution in Colab.
 
-They are the notebook equivalents of the three Bash responsibilities previously defined as:
 
-- environment setup
-- Git/project synchronization
-- Gradle/build/test operations
-
-The architecture deliberately separates these responsibilities so that the **Colab runtime**, **project source code**, and **build operations** are independent concerns.
-
-The MasterBuild notebook adds an **orchestration layer**: verifies the three shell scripts, runs setup, reloads the setup environment, synchronizes the Android project, and then runs the build stage.
+- Delibera separation of responsibilities :
+  1. **Colab runtime**
+  2. **project source code**
+  3. **build operations**
+  4. **orchestration layer**: `MasterBuild notebook`: verifies the three shell scripts, runs setup, reloads the etup environment, synchronizes the Android project, and then runs the build stage.
 
 ---
 
@@ -37,9 +34,9 @@ The overall workflow is:
           +-----------------+-----------------+
           |                                   |
           v                                   v
-      Remote-Android-Dev                    Android Project   tooling repository                     repository
+  Remote-Android-Dev               Android Project tooling                   repository                           repository
           |                                   |
-          | scripts                           | source/config
+       scripts                           source/config
           |                                   |
           +-----------------+-----------------+
                             |
@@ -72,7 +69,7 @@ The overall workflow is:
                     LOCAL DEVELOPMENT MACHINE
                             |
                             v
-                          ADB
+                           ADB
                             |
                             v
                       Android device              
@@ -88,6 +85,7 @@ The overall workflow is:
     setup.sh      sync.sh       build.sh
         |             |             |
         v             v             v
+        |             |      create gradle files
     Environment    Project       ./gradlew
     provisioning   checkout      execution
         |             |             |
@@ -108,9 +106,9 @@ setup-android-colab.sh
                      │
              environment available
                      │
-             ┌───────┴───────┐
-             ▼               ▼
-           sync            build
+                     ┴
+                     ▼   
+                    sync
 
 ```
 
@@ -118,7 +116,7 @@ setup-android-colab.sh
 
 ## What MasterBuild Actually Does
 
-The Master notebook performs the following lifecycle:
+The Master script performs the following lifecycle:
 
 ```text
 1. Configure repositories
@@ -287,7 +285,7 @@ System/bootstrap Gradle
 Project Gradle Wrapper
 ```
 
-`setup-android-colab.ipynb` installs Gradle 8.4 as part of the remote environment.
+`setup-android-colab.sh` installs Gradle 8.4 as part of the remote environment.
 
 However, the actual Android project is expected to contain:
 
@@ -300,7 +298,7 @@ gradle/
         gradle-wrapper.properties
 ```
 
-The build notebook uses:
+The build script uses:
 
 ```bash
 ./gradlew
@@ -318,11 +316,11 @@ The system Gradle installation is therefore primarily a bootstrap/administrative
 
 ---
 
-# 3. Notebook 1 — `setup-android-colab.ipynb`
+# 3. Script 1 — `setup-android-colab.sh`
 
 ## Purpose
 
-`setup-android-colab.ipynb` creates the **Android development/build environment inside a Colab runtime**.
+`setup-android-colab.sh` creates the **Android development/build environment inside a Colab runtime**.
 
 It is analogous to preparing a fresh Linux workstation before opening an Android project.
 
@@ -332,7 +330,7 @@ It does not clone the project and does not build an APK.
 
 ## 3.1 What it installs
 
-The current notebook installs/configures:
+The current script installs/configures:
 
 | Component | Current configuration |
 |---|---|
@@ -346,7 +344,7 @@ The current notebook installs/configures:
 | Git | Installed through apt |
 | Supporting tools | curl, unzip, zip, wget, ca-certificates, file, jq |
 
-These versions are explicitly configured near the beginning of the notebook.
+These versions are explicitly configured near the beginning of the script.
 
 They are **environment versions**, not necessarily the final versions required by every Android project.
 
@@ -356,7 +354,7 @@ The project's Gradle configuration remains the authority for project-specific co
 
 # 4. Environment Variables
 
-The setup notebook establishes:
+The setup script establishes:
 
 ```text
 JAVA_HOME
@@ -381,7 +379,7 @@ The actual Java path is detected from the installed `java` executable rather tha
 
 # 5. Android SDK Setup
 
-The notebook installs Google's Android command-line tools and exposes:
+The script installs Google's Android command-line tools and exposes:
 
 ```text
 sdkmanager
@@ -405,7 +403,7 @@ The resulting SDK provides tools needed by Gradle and Android builds, including 
 
 # 6. Gradle Setup
 
-The notebook downloads:
+The script downloads:
 
 ```text
 Gradle 8.4
@@ -443,7 +441,7 @@ gradle assembleDebug
 
 # 7. Kotlin Setup
 
-The notebook installs the standalone Kotlin compiler:
+The script installs the standalone Kotlin compiler:
 
 ```text
 Kotlin 1.9.0
@@ -473,7 +471,7 @@ rather than manually compiling Android application Kotlin files with `kotlinc`.
 
 # 8. Environment Persistence
 
-The setup notebook writes:
+The setup script writes:
 
 ```text
 ~/.android-colab-env
@@ -511,15 +509,15 @@ This gives the first useful checkpoint:
 
 > Is the Colab machine ready to build an Android project?
 
-If this notebook fails, there is no reason to debug the Android project's Kotlin/XML code yet.
+If this script fails, there is no reason to debug the Android project's Kotlin/XML code yet.
 
 ---
 
-# 10. Notebook 2 — `sync-project.ipynb`
+# 10. Script 2 — `sync-project.sh`
 
 ## Purpose
 
-`sync-project.ipynb` manages the **Android project's source code inside Colab**.
+`sync-project.sh` manages the **Android project's source code inside Colab**.
 
 Its job is deliberately narrower than environment setup.
 
@@ -539,7 +537,7 @@ It does not build the APK.
 
 # 11. Configuration
 
-The notebook requires:
+The script requires:
 
 ```python
 REPO_URL = "..."
@@ -575,7 +573,7 @@ android-project/
 
 # 12. First Run
 
-If the directory does not contain a Git repository, the notebook clones the repository.
+If the directory does not contain a Git repository, the script clones the repository.
 
 With a branch specified:
 
@@ -585,7 +583,7 @@ git clone --branch <branch> --single-branch <repository> android-project
 
 Without a branch, it clones the repository normally.
 
-The notebook therefore obtains **everything tracked by Git**, not just Kotlin files.
+The script therefore obtains **everything tracked by Git**, not just Kotlin files.
 
 That includes, for example:
 
@@ -607,7 +605,7 @@ depending on what actually exists in the repository.
 
 # 13. Subsequent Runs
 
-If `android-project/.git` already exists, the notebook treats the directory as an existing checkout.
+If `android-project/.git` already exists, the script treats the directory as an existing checkout.
 
 It verifies that:
 
@@ -669,7 +667,7 @@ The correct response is to resolve the Git situation deliberately in the source-
 
 # 15. Android Project Verification
 
-After synchronization, the notebook checks for:
+After synchronization, the script checks for:
 
 ```text
 ./gradlew
@@ -697,17 +695,17 @@ does not exist.
 
 The important check is `gradlew`.
 
-Without the project wrapper, the build notebook cannot reliably use the project's declared Gradle version.
+Without the project wrapper, the build script cannot reliably use the project's declared Gradle version.
 
 ---
 
-# 16. Notebook 3 — `android-build.ipynb`
+# 16. Script 3 — `android-build.sh`
 
 ## Purpose
 
-`android-build.ipynb` is the **build/test interface**.
+`android-build.sh` is the **build/test interface**.
 
-It operates on the project produced by `sync-project.ipynb`.
+It operates on the project produced by `sync-project.sh`.
 
 Its central command is:
 
@@ -715,13 +713,13 @@ Its central command is:
 ./gradlew
 ```
 
-Everything else is a convenient notebook representation of Gradle tasks.
+Everything else is a convenient script representation of Gradle tasks.
 
 ---
 
 # 17. Dependency Relationship
 
-The build notebook expects:
+The build script expects:
 
 ```text
 PROJECT_DIR/
@@ -740,13 +738,13 @@ build
 
 is the normal sequence.
 
-Trying to run the build notebook before synchronizing a project should fail with a project-not-found or missing-`gradlew` error.
+Trying to run the build script before synchronizing a project should fail with a project-not-found or missing-`gradlew` error.
 
 ---
 
 # 18. Environment Verification
 
-Before building, the notebook checks:
+Before building, the script checks:
 
 ```bash
 java -version
@@ -778,7 +776,7 @@ The standard development build is:
 ./gradlew assembleDebug
 ```
 
-The notebook runs exactly that command.
+The script runs exactly that command.
 
 The expected artifact for a conventional Android `app` module is:
 
@@ -786,13 +784,13 @@ The expected artifact for a conventional Android `app` module is:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The notebook then checks for that file and reports its location and size.
+The script then checks for that file and reports its location and size.
 
 ---
 
 # 20. Tests
 
-The notebook exposes:
+The script exposes:
 
 ```bash
 ./gradlew test
@@ -810,13 +808,13 @@ If the project later requires instrumentation tests, a specific task such as:
 
 may be appropriate, assuming a suitable Android device/emulator is available.
 
-The notebook deliberately provides an arbitrary Gradle-command cell for tasks not explicitly represented by its standard cells.
+The script deliberately provides an arbitrary Gradle-command cell for tasks not explicitly represented by its standard cells.
 
 ---
 
 # 21. Lint
 
-The notebook provides:
+The script provides:
 
 ```bash
 ./gradlew lint
@@ -839,7 +837,7 @@ The exact checks depend on the project's Android Gradle Plugin and lint configur
 
 # 22. Gradle Check
 
-The notebook provides:
+The script provides:
 
 ```bash
 ./gradlew check
@@ -859,7 +857,7 @@ not as a guarantee that every conceivable test has run.
 
 # 23. Clean
 
-The notebook provides:
+The script provides:
 
 ```bash
 ./gradlew clean
@@ -875,7 +873,7 @@ It does not delete the Git repository's tracked source files.
 
 # 24. Gradle Task Inspection
 
-The notebook provides:
+The script provides:
 
 ```bash
 ./gradlew tasks
@@ -883,7 +881,7 @@ The notebook provides:
 
 This is especially useful when developing the build workflow because Android/Gradle projects can have many generated tasks.
 
-Instead of adding a wrapper cell for every possible Gradle task, the notebook provides an arbitrary-command cell.
+Instead of adding a wrapper cell for every possible Gradle task, the script provides an arbitrary-command cell.
 
 For example:
 
@@ -901,7 +899,7 @@ or:
 
 # 25. Dependency Inspection
 
-The notebook provides:
+The script provides:
 
 ```bash
 ./gradlew dependencies
@@ -915,11 +913,11 @@ For a multi-module project, more targeted Gradle commands may be preferable, for
 ./gradlew :app:dependencies
 ```
 
-The notebook's arbitrary-command mechanism allows this without modifying the notebook structure.
+The script's arbitrary-command mechanism allows this without modifying the script structure.
 
 ---
 
-# 26. Relationship Between Source Files and the Three Notebooks
+# 26. Relationship Between Source Files and the Three scripts
 
 The important separation is:
 
@@ -942,7 +940,7 @@ These belong to the **project**.
 They are synchronized by:
 
 ```text
-sync-project.ipynb
+sync-project.sh
 ```
 
 The following do **not** belong in Git merely because they appear in Colab:
@@ -988,13 +986,13 @@ The workflow is:
 4. Open/reconnect Colab
         |
         v
-5. Run setup notebook if the runtime needs provisioning
+5. Run setup script if the runtime needs provisioning
         |
         v
-6. Run sync notebook
+6. Run sync script
         |
         v
-7. Run build notebook
+7. Run build script
         |
         v
 8. ./gradlew assembleDebug
@@ -1021,9 +1019,9 @@ git commit
    ↓
 git push
    ↓
-sync-project.ipynb
+sync-project.sh
    ↓
-android-build.ipynb
+android-build.sh
 ```
 
 The environment setup normally does **not** need to be repeated unless the Colab runtime has been reset or the environment itself needs to change.
@@ -1048,24 +1046,24 @@ Colab runtime
         = disposable build environment
 ```
 
-The setup notebook exists precisely because the runtime may need to be recreated.
+The setup script exists precisely because the runtime may need to be recreated.
 
 A fresh runtime generally means:
 
 ```text
-Run setup notebook
+Run setup script
         ↓
-Run sync notebook
+Run sync script
         ↓
-Run build notebook
+Run build script
 ```
 
 A still-active runtime normally only needs:
 
 ```text
-sync notebook
+sync script
         ↓
-build notebook
+build script
 ```
 
 after source changes.
@@ -1074,7 +1072,7 @@ after source changes.
 
 # 29. Failure-Diagnosis Model
 
-One of the biggest advantages of separating the notebooks is that errors can be classified.
+One of the biggest advantages of separating the scripts is that errors can be classified.
 
 ## Environment failure
 
@@ -1091,7 +1089,7 @@ Android SDK not found
 Investigate:
 
 ```text
-setup-android-colab.ipynb
+setup-android-colab.sh
 ```
 
 ---
@@ -1112,7 +1110,7 @@ wrong repository
 Investigate:
 
 ```text
-sync-project.ipynb
+sync-project.sh
 ```
 
 ---
@@ -1135,7 +1133,7 @@ lint failure
 Investigate:
 
 ```text
-android-build.ipynb
+android-build.sh
 ```
 
 and, more importantly, the project's:
@@ -1179,11 +1177,11 @@ And:
 
 > Do not change Gradle versions randomly because a repository URL is wrong.
 
-The notebooks create boundaries that make diagnosis easier.
+The scripts create boundaries that make diagnosis easier.
 
 ---
 
-# 31. What Each Notebook Owns
+# 31. What Each script Owns
 
 | Responsibility | Setup | Sync | Build |
 |---|:---:|:---:|:---:|
@@ -1210,9 +1208,9 @@ The notebooks create boundaries that make diagnosis easier.
 
 # 32. What Should Not Be Combined
 
-The three notebooks should remain separate.
+The three scripts should remain separate.
 
-Combining everything into one giant notebook would make it harder to:
+Combining everything into one giant script would make it harder to:
 
 - diagnose failures
 - rerun only the required stage
@@ -1244,9 +1242,9 @@ build
 
 # 33. What Could Eventually Be Combined
 
-The synchronization and build notebooks are more closely related than the setup notebook.
+The synchronization and build scripts are more closely related than the setup script.
 
-A future "developer workflow" notebook could optionally orchestrate:
+A future "developer workflow" script could optionally orchestrate:
 
 ```text
 sync
@@ -1265,14 +1263,14 @@ However, that should be an **orchestration layer**, not a replacement for the th
 For example:
 
 ```text
-android-dev.ipynb
+android-dev.sh
       |
-      +--> sync-project.ipynb logic
+      +--> sync-project.sh logic
       |
-      +--> android-build.ipynb logic
+      +--> android-build.sh logic
 ```
 
-The individual notebooks should remain independently usable.
+The individual scripts should remain independently usable.
 
 ---
 
@@ -1285,7 +1283,7 @@ This distinction is fundamental.
 Handled by:
 
 ```text
-setup-android-colab.ipynb
+setup-android-colab.sh
 ```
 
 Examples:
@@ -1321,7 +1319,7 @@ resources
 tests
 ```
 
-The project should therefore not depend on the Colab notebook remembering arbitrary project configuration.
+The project should therefore not depend on the Colab script remembering arbitrary project configuration.
 
 ---
 
@@ -1329,9 +1327,9 @@ The project should therefore not depend on the Colab notebook remembering arbitr
 
 The repository should contain the Gradle Wrapper.
 
-The synchronization notebook verifies it.
+The synchronization script verifies it.
 
-The build notebook invokes it.
+The build script invokes it.
 
 Therefore the chain is:
 
@@ -1345,7 +1343,7 @@ Git
  +-- gradle/wrapper/gradle-wrapper.properties
  |
  v
-android-build.ipynb
+android-build.sh
  |
  v
 ./gradlew
@@ -1397,7 +1395,7 @@ A proper `.gitignore` should enforce this boundary.
 
 # 37. Security Considerations
 
-The notebooks should be treated as build infrastructure.
+The scripts should be treated as build infrastructure.
 
 Do not put secrets directly into:
 
@@ -1417,9 +1415,9 @@ API keys
 signing credentials
 ```
 
-in notebook cells.
+in script cells.
 
-Colab notebooks can be saved, shared, copied, or exposed accidentally.
+Colab scripts can be saved, shared, copied, or exposed accidentally.
 
 For private repositories, authentication should eventually be handled through a deliberate credential mechanism rather than hard-coded credentials.
 
@@ -1427,11 +1425,11 @@ For private repositories, authentication should eventually be handled through a 
 
 # 38. Current Limitations
 
-The three notebooks currently establish the architecture, but several areas should be validated against the actual Android project before treating the system as production-ready.
+The three scripts currently establish the architecture, but several areas should be validated against the actual Android project before treating the system as production-ready.
 
 ## 38.1 Toolchain compatibility
 
-The setup notebook currently pins:
+The setup script currently pins:
 
 ```text
 JDK 17
@@ -1453,7 +1451,7 @@ buildToolsVersion, if explicitly specified
 
 must be checked for compatibility.
 
-The project wrapper can request a different Gradle version than the bootstrap Gradle installed by the setup notebook.
+The project wrapper can request a different Gradle version than the bootstrap Gradle installed by the setup script.
 
 That is not inherently a problem.
 
@@ -1471,7 +1469,7 @@ Device/emulator tests may require:
 
 and an available Android device/emulator.
 
-The current notebooks do not automatically create or manage a Colab Android emulator.
+The current scripts do not automatically create or manage a Colab Android emulator.
 
 ---
 
@@ -1488,13 +1486,13 @@ credentials
 secure secret handling
 ```
 
-Those should be designed separately rather than putting credentials into these notebooks.
+Those should be designed separately rather than putting credentials into these scripts.
 
 ---
 
 ## 38.4 Artifact transfer
 
-The build notebook identifies:
+The build script identifies:
 
 ```text
 app/build/outputs/
@@ -1513,19 +1511,19 @@ For a normal development session:
 ### Fresh Colab runtime
 
 ```text
-setup-android-colab.ipynb
+setup-android-colab.sh
         ↓
-sync-project.ipynb
+sync-project.sh
         ↓
-android-build.ipynb
+android-build.sh
 ```
 
 ### Existing runtime, new source changes
 
 ```text
-sync-project.ipynb
+sync-project.sh
         ↓
-android-build.ipynb
+android-build.sh
 ```
 
 ### Debugging a build problem
@@ -1533,7 +1531,7 @@ android-build.ipynb
 Run:
 
 ```text
-android-build.ipynb
+android-build.sh
 ```
 
 and use:
@@ -1547,7 +1545,7 @@ and use:
 Return to:
 
 ```text
-setup-android-colab.ipynb
+setup-android-colab.sh
 ```
 
 ### Repository problem
@@ -1555,14 +1553,14 @@ setup-android-colab.ipynb
 Return to:
 
 ```text
-sync-project.ipynb
+sync-project.sh
 ```
 
 ---
 
 # 40. Final Architecture
 
-The three notebooks form a small remote Android build system:
+The three scripts form a small remote Android build system:
 
 ```text
                          GIT
@@ -1570,7 +1568,7 @@ The three notebooks form a small remote Android build system:
                           | source/configuration
                           v
                 +---------------------+
-                | sync-project.ipynb  |
+                | sync-project.sh  |
                 +----------+----------+
                            |
                            v
@@ -1586,7 +1584,7 @@ The three notebooks form a small remote Android build system:
           +----------------+----------------+
                            |
                            v
-                android-build.ipynb
+                android-build.sh
                            |
                            v
                        ./gradlew
@@ -1611,7 +1609,7 @@ The three notebooks form a small remote Android build system:
 
 The environment supporting everything above:
 
-                setup-android-colab.ipynb
+                setup-android-colab.sh
                            |
           +----------------+----------------+
           |                |                |
