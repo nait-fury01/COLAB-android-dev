@@ -23,9 +23,11 @@
 #   ./android-build.sh gradle <task> [args...]
 #
 
+
 set -Eeuo pipefail
 
-PROJECT_DIR="${ANDROID_PROJECT_DIR:-$PWD}"
+# Default to the cloned project path if ANDROID_PROJECT_DIR is not set
+PROJECT_DIR="${ANDROID_PROJECT_DIR:-$PWD/android-project}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -55,13 +57,6 @@ Commands:
   deps        Show dependency information (dependencies)
   verify      Verify the remote Android environment
   gradle ...  Run an arbitrary Gradle command through ./gradlew
-
-Examples:
-  $0 debug
-  $0 test
-  $0 lint
-  $0 clean
-  $0 gradle :app:assembleDebug --stacktrace
 EOF
 }
 
@@ -71,7 +66,6 @@ if [[ -f "${HOME}/.android-colab-env" ]]; then
     source "${HOME}/.android-colab-env"
 fi
 
-# Backwards-compatible SDK & Gradle variable handling.
 ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/root/android-sdk}}"
 ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
 GRADLE_HOME="${GRADLE_HOME:-/root/.android-colab/gradle-8.4}"
@@ -80,23 +74,21 @@ export ANDROID_SDK_ROOT
 export ANDROID_HOME
 export GRADLE_HOME
 
-# Add Android SDK and installed Gradle tools to PATH.
 export PATH="${GRADLE_HOME}/bin:${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${ANDROID_SDK_ROOT}/platform-tools:${PATH}"
 
-# Validate SDK before attempting any Gradle build.
+# Validate SDK and Project directory locations
 [[ -d "${ANDROID_SDK_ROOT}" ]] || \
     die "Android SDK not found at ${ANDROID_SDK_ROOT}. Run setup-android-colab.sh first."
 
-[[ -d "${ANDROID_SDK_ROOT}/platforms" ]] || \
-    die "Android SDK platforms directory is missing: ${ANDROID_SDK_ROOT}/platforms"
-
-[[ -d "${ANDROID_SDK_ROOT}/build-tools" ]] || \
-    die "Android SDK build-tools directory is missing: ${ANDROID_SDK_ROOT}/build-tools"
-
 [[ -d "${PROJECT_DIR}" ]] || \
-    die "Android project not found at ${PROJECT_DIR}."
+    die "Android project not found at ${PROJECT_DIR}. Run sync-project.sh first."
 
 cd "${PROJECT_DIR}"
+
+# --- Check for Gradle build configuration ---
+if [[ ! -f "settings.gradle" && ! -f "settings.gradle.kts" ]]; then
+    die "No settings.gradle(.kts) found in project directory: ${PROJECT_DIR}"
+fi
 
 # --- Check and Regenerate Gradle Wrapper Files ---
 ensure_gradle_wrapper() {
@@ -104,35 +96,31 @@ ensure_gradle_wrapper() {
     local wrapper_jar="${wrapper_dir}/gradle-wrapper.jar"
     local wrapper_props="${wrapper_dir}/gradle-wrapper.properties"
 
-    # Check for missing wrapper script, configuration, or wrapper JAR binary
     if [[ ! -f "./gradlew" || ! -f "${wrapper_props}" || ! -f "${wrapper_jar}" ]]; then
-        info "Gradle wrapper files missing. Regenerating wrapper using installed Gradle..."
+        info "Gradle wrapper files missing. Generating wrapper files..."
+        mkdir -p "${wrapper_dir}"
 
-        if command -v gradle >/dev/null 2>&1; then
-            # Generate complete wrapper using installed Gradle 8.4
-            gradle wrapper --gradle-version 8.4
+        # 1. Locate and copy the installed gradle-wrapper.jar binary from GRADLE_HOME
+        local found_jar=""
+        if [[ -f "${GRADLE_HOME}/lib/plugins/gradle-wrapper-8.4.jar" ]]; then
+            found_jar="${GRADLE_HOME}/lib/plugins/gradle-wrapper-8.4.jar"
+        elif [[ -f "${GRADLE_HOME}/lib/gradle-wrapper-8.4.jar" ]]; then
+            found_jar="${GRADLE_HOME}/lib/gradle-wrapper-8.4.jar"
         else
-            info "Global gradle command not found. Bootstrapping wrapper manually from GRADLE_HOME..."
-            mkdir -p "${wrapper_dir}"
+            found_jar=$(find "${GRADLE_HOME}" -name "gradle-wrapper-*.jar" 2>/dev/null | head -n 1)
+        fi
 
-            # Copy wrapper jar from pre-installed Gradle location
-            if [[ -f "${GRADLE_HOME}/lib/plugins/gradle-wrapper-8.4.jar" ]]; then
-                cp "${GRADLE_HOME}/lib/plugins/gradle-wrapper-8.4.jar" "${wrapper_jar}"
-            elif [[ -f "${GRADLE_HOME}/lib/gradle-wrapper-8.4.jar" ]]; then
-                cp "${GRADLE_HOME}/lib/gradle-wrapper-8.4.jar" "${wrapper_jar}"
-            else
-                # Fallback to general search inside GRADLE_HOME
-                local found_jar
-                found_jar=$(find "${GRADLE_HOME}" -name "gradle-wrapper-*.jar" | head -n 1)
-                if [[ -n "${found_jar}" ]]; then
-                    cp "${found_jar}" "${wrapper_jar}"
-                else
-                    die "Unable to find gradle-wrapper.jar in ${GRADLE_HOME}"
-                fi
-            fi
+        if [[ -n "${found_jar}" && -f "${found_jar}" ]]; then
+            cp "${found_jar}" "${wrapper_jar}"
+        else
+            info "Local wrapper JAR not found in ${GRADLE_HOME}. Downloading binary..."
+            curl -sSL -o "${wrapper_jar}" \
+                "https://raw.githubusercontent.com/gradle/gradle/v8.4.0/gradle/wrapper/gradle-wrapper.jar" \
+                || die "Failed to acquire gradle-wrapper.jar"
+        fi
 
-            # Generate POSIX gradlew
-            cat << 'EOF' > ./gradlew
+        # 2. Recreate POSIX shell wrapper with precise relative resolution
+        cat << 'EOF' > ./gradlew
 #!/usr/bin/env sh
 DIRNAME=""
 if [ -d "$NAVX_DIR" ]; then
@@ -143,8 +131,8 @@ fi
 exec java -jar "$DIRNAME/gradle/wrapper/gradle-wrapper.jar" "$@"
 EOF
 
-            # Generate Windows gradlew.bat
-            cat << 'EOF' > ./gradlew.bat
+        # 3. Recreate Windows CMD wrapper
+        cat << 'EOF' > ./gradlew.bat
 @rem Gradle wrapper batch script
 @echo off
 set DIRNAME=%~dp0
@@ -152,8 +140,8 @@ if "%DIRNAME%" == "" set DIRNAME=.
 java -jar "%DIRNAME%gradle\wrapper\gradle-wrapper.jar" %*
 EOF
 
-            # Generate gradle-wrapper.properties
-            cat << 'EOF' > "${wrapper_props}"
+        # 4. Write distribution settings properties file
+        cat << 'EOF' > "${wrapper_props}"
 distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
 distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
@@ -162,7 +150,6 @@ validateDistributionUrl=true
 zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
 EOF
-        fi
 
         chmod +x ./gradlew
         success "Gradle Wrapper successfully created/updated."
@@ -170,11 +157,9 @@ EOF
 }
 
 ensure_gradle_wrapper
-# --------------------------------------------------
 
 chmod +x ./gradlew
 
-# Ensure Gradle has a project-local SDK location as a fallback.
 LOCAL_PROPERTIES="${PROJECT_DIR}/local.properties"
 
 if [[ ! -f "${LOCAL_PROPERTIES}" ]]; then
@@ -202,11 +187,9 @@ verify_environment() {
     echo "============================================================"
     echo " Android build environment"
     echo "============================================================"
-
     echo
     echo "Project:"
     echo "  PROJECT_DIR=${PROJECT_DIR}"
-
     echo
     echo "Android SDK:"
     echo "  ANDROID_HOME=${ANDROID_HOME:-<unset>}"
@@ -244,53 +227,41 @@ case "${COMMAND}" in
         usage
         exit 2
         ;;
-
     build|debug)
         run_gradle assembleDebug
         ;;
-
     release)
         run_gradle assembleRelease
         ;;
-
     test)
         run_gradle test
         ;;
-
     lint)
         run_gradle lint
         ;;
-
     check)
         run_gradle check
         ;;
-
     clean)
         run_gradle clean
         ;;
-
     tasks)
         run_gradle tasks
         ;;
-
     deps)
         run_gradle dependencies
         ;;
-
     verify)
         verify_environment
         ;;
-
     gradle)
         shift
         [[ $# -gt 0 ]] || die "gradle command requires at least one Gradle task/argument."
         run_gradle "$@"
         ;;
-
     -h|--help|help)
         usage
         ;;
-
     *)
         die "Unknown command '${COMMAND}'. Run '$0 --help'."
         ;;
