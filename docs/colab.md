@@ -1298,3 +1298,418 @@ cam-service/
 * **Jar Source**: Fetched the corresponding `v9.5.0` binary `gradle-wrapper.jar` directly into `gradle/wrapper/`.
 
 * **Required Structure**: Dynamically provisions `gradlew`, `gradlew.bat`, `gradle/`, and `gradle/wrapper/` in the project directory when executed remotely.
+
+
+
+
+
+
+
+
+
+# setup-android.sh:
+
+
+Processing triggers for man-db (2.10.2-1) ...
+Setting up at-spi2-core (2.44.0-3) ...
+[ OK ] Base packages installed.
+[INFO] Using JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+openjdk version "17.0.20" 2026-07-21
+OpenJDK Runtime Environment (build 17.0.20+8-1-22.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 17.0.20+8-1-22.04-Ubuntu, mixed mode, sharing)
+[ OK ] OpenJDK 17.0.20 configured.
+[INFO] Downloading Android command-line tools 15859902...
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  173M  100  173M    0     0   148M      0  0:00:01  0:00:01 --:--:--  148M
+[ OK ] Android command-line tools installed.
+[INFO] Accepting Android SDK licenses...
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+[ OK ] Android SDK licenses accepted.
+[ OK ] Android SDK license step completed.
+[INFO] Installing Android SDK packages...
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+[=======================================] 100% Unzipping... platform-tools/sqlit
+
+[ OK ] Android SDK packages installed.
+[INFO] Downloading Gradle 8.4...
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   169  100   169    0     0   1017      0 --:--:-- --:--:-- --:--:--  1018
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  124M  100  124M    0     0  54.4M      0  0:00:02  0:00:02 --:--:-- 70.5M
+[ OK ] Gradle 8.4 installed.
+[INFO] Downloading Kotlin compiler 1.9.0...
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100 76.3M  100 76.3M    0     0  75.1M      0  0:00:01  0:00:01 --:--:-- 75.1M
+[ OK ] Kotlin compiler 1.9.0 installed.
+[INFO] Writing persistent Colab environment file...
+[ OK ] Environment file created at /root/.android-colab-env.
+
+============================================================
+ Verifying Android build environment
+============================================================
+[INFO] Java:
+openjdk version "17.0.20" 2026-07-21
+OpenJDK Runtime Environment (build 17.0.20+8-1-22.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 17.0.20+8-1-22.04-Ubuntu, mixed mode, sharing)
+[ OK ] Java 17.0.20
+
+[INFO] Gradle:
+
+Welcome to Gradle 8.4!
+
+Here are the highlights of this release:
+ - Compiling and testing with Java 21
+ - Faster Java compilation on Windows
+ - Role focused dependency configurations creation
+
+For more details see https://docs.gradle.org/8.4/release-notes.html
+
+
+------------------------------------------------------------
+Gradle 8.4
+------------------------------------------------------------
+
+Build time:   2023-10-04 20:52:13 UTC
+Revision:     e9251e572c9bd1d01e503a0dfdf43aedaeecdc3f
+
+Kotlin:       1.9.10
+Groovy:       3.0.17
+Ant:          Apache Ant(TM) version 1.10.13 compiled on January 4 2023
+JVM:          17.0.20 (Ubuntu 17.0.20+8-1-22.04-Ubuntu)
+OS:           Linux 6.6.122+ amd64
+[ OK ] Gradle 8.4
+
+[INFO] Kotlin:
+info: kotlinc-jvm 1.9.0 (JRE 17.0.20+8-1-22.04-Ubuntu)
+[ OK ] Kotlin compiler 1.9.0
+
+[INFO] ADB:
+Android Debug Bridge version 1.0.41
+Version 37.0.1-15733141
+Installed as /root/android-sdk/platform-tools/adb
+Running on Linux 6.6.122+ (x86_64)
+
+[INFO] SDK manager:
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+22.0
+
+[ OK ] Required Android SDK packages verified.
+
+[INFO] Installed Android SDK packages:
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+Installed packages:                     ] 25% Loading local repository...       
+  Path                 | Version | Description                    | Location            
+  -------              | ------- | -------                        | -------             
+  build-tools;33.0.2   | 33.0.2  | Android SDK Build-Tools 33.0.2 | build-tools/33.0.2  
+  platform-tools       | 37.0.1  | Android SDK Platform-Tools     | platform-tools      
+  platforms;android-33 | 3       | Android SDK Platform 33        | platforms/android-33
+
+
+============================================================
+ Environment ready
+============================================================
+
+Installed:
+  JDK 17
+  Android SDK command-line tools
+  Android platform-tools / adb
+  Android SDK android-33
+
+  Kotlin compiler 1.9.0
+  Git
+
+Environment variables:
+  JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+  ANDROID_SDK_ROOT=/root/android-sdk
+  GRADLE_HOME=/root/.android-colab/gradle-8.4
+  KOTLIN_HOME=/root/.android-colab/kotlin-1.9.0
+
+IMPORTANT:
+  This script does NOT invent a project-specific ./gradlew.
+  ./gradlew belongs to your Android project and should be committed
+  to Git together with gradle/wrapper/gradle-wrapper.jar and
+  gradle/wrapper/gradle-wrapper.properties.
+
+After pulling your repository:
+
+  source ~/.android-colab-env
+  cd <your-project>
+  ./gradlew --version
+  ./gradlew assembleDebug
+
+============================================================
+
+
+
+
+
+# COPILOT: trial1/helloWorld:
+
+
+I’m checking the generated app structure against the project architecture in the attached contract so I can make the smallest correct local edits and note any architectural concerns separately.
+
+Read 
+
+Read 
+
+Read 
+
+Read 
+
+Read 
+
+I’ve confirmed the app is just a default starter and the architecture contract is consistent with the generated local-only source. I’m updating the app to the requested Hello World screen and adding a short notes file about the local/remote build boundary.
+
+Replacing 48 lines with 83 lines in 
+
+
+```
+
+```
+
+
+Created 
+
+Checked , , no problems found
+
+## ✅ Hello World app created
+
+I updated the starter screen to a simple Compose app that:
+
+- displays “Hello World”
+- includes a button to cycle the text color
+- keeps the app aligned with the project’s local-authoring / remote-build workflow
+
+The main change is in `MainActivity.kt`.
+
+## 📌 Architecture concern documented
+
+I added the project note in `ARCHITECTURE_NOTES.md` to capture the main concern from the architecture contract:
+
+- this repo is intentionally local-only source + Git-based sync
+- the actual Android build toolchain is remote
+- a full local Gradle/SDK build is not the expected workflow here
+
+This matches the guidance in the attached Prompt contract rather than conventional Android Studio assumptions.
+
+## Verification
+
+I checked the edited Kotlin file with the workspace error checker, and it reported:
+
+- no errors in `MainActivity.kt`
+- no errors in `build.gradle.kts`
+
+> I did not claim a full Android build pass because this project intentionally does not include the local Gradle wrapper/SDK toolchain in the repository, which is part of the remote-build design described in the documentation.
+
+Made changes.
+
+
+
+
+
+# sync-android.sh:
+
+/content/COLAB-android-dev/scripts/remote# ./sync-project.sh "https://github.com/nait-furry/Android-HelloWorld.git"
+[INFO] Cloning repository...
+Cloning into '/content/COLAB-android-dev/scripts/remote/android-project'...
+remote: Enumerating objects: 34, done.
+remote: Counting objects: 100% (34/34), done.
+remote: Compressing objects: 100% (21/21), done.
+remote: Total 34 (delta 2), reused 34 (delta 2), pack-reused 0 (from 0)
+Receiving objects: 100% (34/34), 6.18 KiB | 6.18 MiB/s, done.
+Resolving deltas: 100% (2/2), done.
+
+============================================================
+ Project synchronized
+============================================================
+Location : /content/COLAB-android-dev/scripts/remote/android-project
+Branch   : main
+Commit   : af424b9
+Remote   : https://github.com/nait-furry/Android-HelloWorld.git
+============================================================
+
+[INFO] Working tree:
+## main...origin/main
+
+[INFO] Project files ready for ./gradlew.
+/content/COLAB-android-dev/scripts/remote# 
+
+
+
+
+# Android-build.sh:
+
+/content/COLAB-android-dev/scripts/remote# ./android-build.sh 
+[INFO] Gradle Wrapper not found. Initializing Gradle Wrapper (v9.5.0)...
+[INFO] Downloading gradle-wrapper.jar...
+[ OK ] Gradle Wrapper files successfully created.
+[INFO] Creating local.properties with Android SDK location.
+[INFO] Android SDK: /root/android-sdk
+[INFO] ANDROID_HOME: /root/android-sdk
+Usage:
+  ./android-build.sh <command>
+
+Commands:
+  build       Build debug APK (assembleDebug)
+  debug       Build debug APK (assembleDebug)
+  release     Build release APK (assembleRelease)
+  test        Run JVM unit tests (test)
+  lint        Run Android lint (lint)
+  check       Run Gradle checks (check)
+  clean       Remove generated build output (clean)
+  tasks       List Gradle tasks (tasks)
+  deps        Show dependency information (dependencies)
+  verify      Verify the remote Android environment
+  gradle ...  Run an arbitrary Gradle command through ./gradlew
+
+Examples:
+  ./android-build.sh debug
+  ./android-build.sh test
+  ./android-build.sh lint
+  ./android-build.sh clean
+  ./android-build.sh gradle :app:assembleDebug --stacktrace
+/content/COLAB-android-dev/scripts/remote# ./android-build.sh build
+[INFO] Android SDK: /root/android-sdk
+[INFO] ANDROID_HOME: /root/android-sdk
+[INFO] Running: ./gradlew assembleDebug
+
+Error: Unable to access jarfile ./gradlew/../gradle/wrapper/gradle-wrapper.jar
+/content/COLAB-android-dev/scripts/remote# ./android-build.sh lint
+[INFO] Android SDK: /root/android-sdk
+[INFO] ANDROID_HOME: /root/android-sdk
+[INFO] Running: ./gradlew lint
+
+Error: Unable to access jarfile ./gradlew/../gradle/wrapper/gradle-wrapper.jar
+/content/COLAB-android-dev/scripts/remote# ./android-build.sh verify
+[INFO] Android SDK: /root/android-sdk
+[INFO] ANDROID_HOME: /root/android-sdk
+============================================================
+ Android build environment
+============================================================
+
+Project:
+  PROJECT_DIR=/content/COLAB-android-dev/scripts/remote/android-project
+
+Android SDK:
+  ANDROID_HOME=/root/android-sdk
+  ANDROID_SDK_ROOT=/root/android-sdk
+  SDK directory exists: yes
+
+local.properties:
+sdk.dir=/root/android-sdk
+
+Java:
+openjdk version "17.0.20" 2026-07-21
+OpenJDK Runtime Environment (build 17.0.20+8-1-22.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 17.0.20+8-1-22.04-Ubuntu, mixed mode, sharing)
+
+SDK Manager:
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+22.0
+
+
+ADB:
+Android Debug Bridge version 1.0.41
+Version 37.0.1-15733141
+Installed as /root/android-sdk/platform-tools/adb
+Running on Linux 6.6.122+ (x86_64)
+
+Installed SDK platforms:
+android-33
+
+Installed build tools:
+33.0.2
+
+Project Gradle Wrapper:
+Error: Unable to access jarfile ./gradlew/../gradle/wrapper/gradle-wrapper.jar
+/content/COLAB-android-dev/scripts/remote# ls
+android-build.sh  android-project  setup-android-colab.sh  sync-project.sh
+
+
+
+
+
+# android-project:
+
+
+/content/COLAB-android-dev/scripts/remote/android-project# tree ./
+./
+├── app
+│   ├── build.gradle.kts
+│   └── src
+│       └── main
+│           ├── AndroidManifest.xml
+│           ├── java
+│           │   └── com
+│           │       └── example
+│           │           └── helloWorld
+│           │               └── MainActivity.kt
+│           └── res
+│               └── values
+│                   ├── strings.xml
+│                   └── themes.xml
+├── ARCHITECTURE_NOTES.md
+├── build.gradle.kts
+├── gradle
+│   └── wrapper
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+├── LICENSE
+├── local.properties
+├── README.md
+└── settings.gradle.kts
+
+11 directories, 16 files
+
+/content/COLAB-android-dev/scripts/remote/android-project# ls gradlew
+gradlew
+/content/COLAB-android-dev/scripts/remote/android-project# cat gradlew
+#!/usr/bin/env sh
+exec java -jar "$0/../gradle/wrapper/gradle-wrapper.jar" "$@"
+/content/COLAB-android-dev/scripts/remote/android-project# cat gradle/wrapper/gradle-wrapper.jar 
+!K      META-INF/LICENSEUTZ[s6~ϯhfgFI}RcU73>B$(aC,@Z=(Nu=֢swJ|gr]ΩW//e6vn(}g퇡0ro^Kϔ;< i,IJz1^
+G?@$Fͼŉ+}KAgKB
+              Fy)'Np_7{X!{Ed9h&rAr%պkʖ(
+HL.Ì3qk7;ν&Qy|x [<',6[  FZoU,hMh*8Xwe3)         EgVGghCpJG_hFeq7¹;3pP~r/;:DEM4c-`bz@/6Ƅ2?"'
+   NPn*-pc2(!iL8R@w1tXHn        RhXJJ2B@70-/k2-dqPOaga
+                                                      E+        1d#XQ   4Fq^ (Q*VF?DcnE\Q+14>O
+     <0rA%lfJ
+Zc~^ZI|zw$W
+     UV5Gȃ3n
+.           тqV]k"[˒Dh3:})
+bL$H2lN"KQMm7n;<xAEz>h#3ZLjDe}5yu^f˰H5腭l(uD>[_`FWPhd!R+%u
+8n9:cKxi'BTS0!(hFJ&v(rzC(Ȱ#j{K|v':;d)On@dSe
+        ("$}R{sF  s
+ga`Xq|t q          *]<~`Vb3rqz,GeUR!38@z5eB5A#L<5e3_V'
+         k}#!ЙK'X}[N#Y>B9'la5sG+X
+/qe                              Z!P$PqCt-z>k= l/ѦAP
+/content/COLAB-android-dev/scripts/remote/android-project# cd ..
+/content/COLAB-android-dev/scripts/remote# ./android-build.sh build
+[INFO] Android SDK: /root/android-sdk
+[INFO] ANDROID_HOME: /root/android-sdk
+[INFO] Running: ./gradlew assembleDebug
+
+Error: Unable to access jarfile ./gradlew/../gradle/wrapper/gradle-wrapper.jar
+/content/COLAB-android-dev/scripts/remote# 
