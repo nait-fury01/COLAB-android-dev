@@ -568,269 +568,6 @@ API         : android-33
 Build tools : 33.0.2
 ============================================================
 
-[INFO] Updating apt package index...
-Get:1 https://cloud.r-project.org/bin/linux/ubuntu jammy-cran40/ InRelease [3,632 B]
-Get:2 https://cli.github.com/packages stable InRelease [4,685 B]           
-Get:3 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]  
-Get:4 https://cli.github.com/packages stable/main amd64 Packages [355 B]   
-Hit:5 http://archive.ubuntu.com/ubuntu jammy InRelease                     
-Get:6 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]    
-Get:7 https://r2u.stat.illinois.edu/ubuntu jammy InRelease [6,555 B]       
-Get:8 https://r2u.stat.illinois.edu/ubuntu jammy/main all Packages [10.8 MB]
-Get:9 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [7,634 kB]
-Get:10 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [4,238 kB]
-Get:11 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1,315 kB]
-Hit:12 https://ppa.launchpadcontent.net/deadsnakes/ppa/ubuntu jammy InRelease
-Get:13 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB] 
-Hit:14 https://ppa.launchpadcontent.net/ubuntugis/ppa/ubuntu jammy InRelease
-Get:15 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4,584 kB]
-Get:16 http://archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [7,948 kB]
-Get:17 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1,619 kB]
-Get:18 https://r2u.stat.illinois.edu/ubuntu jammy/main amd64 Packages [3,172 kB]
-Fetched 41.7 MB in 4s (11.6 MB/s)                       
-Reading package lists... Done
-W: Skipping acquire of configured file 'main/source/Sources' as repository 'https://r2u.stat.illinois.edu/ubuntu jammy InRelease' does not seem to provide it (sources.list entry misspelt?)
-[INFO] Installing base packages and JDK 17...
-Reading package lists... Done
-Building dependency tree... Done
-Reading state information... Done
-zip is already the newest version (3.0-12build2).
-ca-certificates is already the newest version (20260601~22.04.1).
-curl is already the newest version (7.81.0-1ubuntu1.26).
-file is already the newest version (1:5.41-3ubuntu0.1).
-git is already the newest version (1:2.34.1-1ubuntu1.17).
-jq is already the newest version (1.6-2.1ubuntu3.2).
-unzip is already the newest version (6.0-26ubuntu3.2).
-The following additional packages will be installed:
-  at-spi2-core fonts-dejavu-core fonts-dejavu-extra
-  gsettings-desktop-schemas libatk-bridge2.0-0 libatk-wrapper-java
-  libatk-wrapper-java-jni libatk1.0-0 libatk1.0-data libatspi2.0-0
-  libgail-common libgail18 libgtk2.0-0 libgtk2.0-bin libgtk2.0-common
-  librsvg2-common libxcomposite1 libxt-dev libxtst6 libxxf86dga1
-  openjdk-17-jdk-headless openjdk-17-jre openjdk-17-jre-headless
-  session-migration x11-utils
-Suggested packages:
-  gvfs libxt-doc openjdk-17-demo openjdk-17-source visualvm libnss-mdns
-  fonts-ipafont-gothic fonts-ipafont-mincho fonts-wqy-microhei
-  | fonts-wqy-zenhei fonts-indic mesa-utils
-The following NEW packages will be installed:
-  at-spi2-core fonts-dejavu-core fonts-dejavu-extra
-  gsettings-desktop-schemas libatk-bridge2.0-0 libatk-wrapper-java
-  libatk-wrapper-java-jni libatk1.0-0 libatk1.0-data libatspi2.0-0
-  libgail-common libgail18 libgtk2.0-0 libgtk2.0-bin libgtk2.0-common
-  librsvg2-common libxcomposite1 libxt-dev libxtst6 libxxf86dga1
-  openjdk-17-jdk openjdk-17-jdk-headless openjdk-17-jre
-  openjdk-17-jre-headless session-migration x11-utils
-The following packages will be upgraded:
-  wget
-1 upgraded, 26 newly installed, 0 to remove and 10 not upgraded.
-Need to get 129 MB of archives.
-After this operation, 297 MB of additional disk space will be used.
-Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 wget amd64 1.21.2-2ubuntu1.5 [339 kB]
-Get:2 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatspi2.0-0 amd64 2.44.0-3 [80.9 kB]
-Get:3 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxtst6 amd64 2:1.2.3-1build4 [13.4 kB]
-Get:4 http://archive.ubuntu.com/ubuntu jammy/main amd64 session-migration amd64 0.3.6 [9,774 B]
-Get:5 http://archive.ubuntu.com/ubuntu jammy/main amd64 gsettings-desktop-schemas all 42.0-1ubuntu1 [31.1 kB]
-Get:6 http://archive.ubuntu.com/ubuntu jammy/main amd64 at-spi2-core amd64 2.44.0-3 [54.4 kB]
-Get:7 http://archive.ubuntu.com/ubuntu jammy/main amd64 fonts-dejavu-core all 2.37-2build1 [1,041 kB]
-Get:8 http://archive.ubuntu.com/ubuntu jammy/main amd64 fonts-dejavu-extra all 2.37-2build1 [2,041 kB]
-Get:9 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatk1.0-data all 2.36.0-3build1 [2,824 B]
-Get:10 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatk1.0-0 amd64 2.36.0-3build1 [51.9 kB]
-Get:11 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatk-bridge2.0-0 amd64 2.38.0-3 [66.6 kB]
-Get:12 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxcomposite1 amd64 1:0.4.5-1build2 [7,192 B]
-Get:13 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxxf86dga1 amd64 2:1.1.5-0ubuntu3 [12.6 kB]
-Get:14 http://archive.ubuntu.com/ubuntu jammy/main amd64 x11-utils amd64 7.7+5build2 [206 kB]
-Get:15 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatk-wrapper-java all 0.38.0-5build1 [53.1 kB]
-Get:16 http://archive.ubuntu.com/ubuntu jammy/main amd64 libatk-wrapper-java-jni amd64 0.38.0-5build1 [49.0 kB]
-Get:17 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libgtk2.0-common all 2.24.33-2ubuntu2.1 [125 kB]
-Get:18 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libgtk2.0-0 amd64 2.24.33-2ubuntu2.1 [2,038 kB]
-Get:19 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libgail18 amd64 2.24.33-2ubuntu2.1 [15.9 kB]
-Get:20 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libgail-common amd64 2.24.33-2ubuntu2.1 [132 kB]
-Get:21 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libgtk2.0-bin amd64 2.24.33-2ubuntu2.1 [7,936 B]
-Get:22 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 librsvg2-common amd64 2.52.5+dfsg-3ubuntu0.2 [17.7 kB]
-Get:23 http://archive.ubuntu.com/ubuntu jammy/main amd64 libxt-dev amd64 1:1.2.1-1 [396 kB]
-Get:24 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 openjdk-17-jre-headless amd64 17.0.19+10-1~22.04.2 [48.4 MB]
-Get:25 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 openjdk-17-jre amd64 17.0.19+10-1~22.04.2 [238 kB]
-Get:26 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 openjdk-17-jdk-headless amd64 17.0.19+10-1~22.04.2 [71.5 MB]
-Get:27 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 openjdk-17-jdk amd64 17.0.19+10-1~22.04.2 [2,477 kB]
-Fetched 129 MB in 1s (134 MB/s)        
-(Reading database ... 118422 files and directories currently installed.)
-Preparing to unpack .../00-wget_1.21.2-2ubuntu1.5_amd64.deb ...
-Unpacking wget (1.21.2-2ubuntu1.5) over (1.21.2-2ubuntu1.4) ...
-Selecting previously unselected package libatspi2.0-0:amd64.
-Preparing to unpack .../01-libatspi2.0-0_2.44.0-3_amd64.deb ...
-Unpacking libatspi2.0-0:amd64 (2.44.0-3) ...
-Selecting previously unselected package libxtst6:amd64.
-Preparing to unpack .../02-libxtst6_2%3a1.2.3-1build4_amd64.deb ...
-Unpacking libxtst6:amd64 (2:1.2.3-1build4) ...
-Selecting previously unselected package session-migration.
-Preparing to unpack .../03-session-migration_0.3.6_amd64.deb ...
-Unpacking session-migration (0.3.6) ...
-Selecting previously unselected package gsettings-desktop-schemas.
-Preparing to unpack .../04-gsettings-desktop-schemas_42.0-1ubuntu1_all.deb ...
-Unpacking gsettings-desktop-schemas (42.0-1ubuntu1) ...
-Selecting previously unselected package at-spi2-core.
-Preparing to unpack .../05-at-spi2-core_2.44.0-3_amd64.deb ...
-Unpacking at-spi2-core (2.44.0-3) ...
-Selecting previously unselected package fonts-dejavu-core.
-Preparing to unpack .../06-fonts-dejavu-core_2.37-2build1_all.deb ...
-Unpacking fonts-dejavu-core (2.37-2build1) ...
-Selecting previously unselected package fonts-dejavu-extra.
-Preparing to unpack .../07-fonts-dejavu-extra_2.37-2build1_all.deb ...
-Unpacking fonts-dejavu-extra (2.37-2build1) ...
-Selecting previously unselected package libatk1.0-data.
-Preparing to unpack .../08-libatk1.0-data_2.36.0-3build1_all.deb ...
-Unpacking libatk1.0-data (2.36.0-3build1) ...
-Selecting previously unselected package libatk1.0-0:amd64.
-Preparing to unpack .../09-libatk1.0-0_2.36.0-3build1_amd64.deb ...
-Unpacking libatk1.0-0:amd64 (2.36.0-3build1) ...
-Selecting previously unselected package libatk-bridge2.0-0:amd64.
-Preparing to unpack .../10-libatk-bridge2.0-0_2.38.0-3_amd64.deb ...
-Unpacking libatk-bridge2.0-0:amd64 (2.38.0-3) ...
-Selecting previously unselected package libxcomposite1:amd64.
-Preparing to unpack .../11-libxcomposite1_1%3a0.4.5-1build2_amd64.deb ...
-Unpacking libxcomposite1:amd64 (1:0.4.5-1build2) ...
-Selecting previously unselected package libxxf86dga1:amd64.
-Preparing to unpack .../12-libxxf86dga1_2%3a1.1.5-0ubuntu3_amd64.deb ...
-Unpacking libxxf86dga1:amd64 (2:1.1.5-0ubuntu3) ...
-Selecting previously unselected package x11-utils.
-Preparing to unpack .../13-x11-utils_7.7+5build2_amd64.deb ...
-Unpacking x11-utils (7.7+5build2) ...
-Selecting previously unselected package libatk-wrapper-java.
-Preparing to unpack .../14-libatk-wrapper-java_0.38.0-5build1_all.deb ...
-Unpacking libatk-wrapper-java (0.38.0-5build1) ...
-Selecting previously unselected package libatk-wrapper-java-jni:amd64.
-Preparing to unpack .../15-libatk-wrapper-java-jni_0.38.0-5build1_amd64.deb ...
-Unpacking libatk-wrapper-java-jni:amd64 (0.38.0-5build1) ...
-Selecting previously unselected package libgtk2.0-common.
-Preparing to unpack .../16-libgtk2.0-common_2.24.33-2ubuntu2.1_all.deb ...
-Unpacking libgtk2.0-common (2.24.33-2ubuntu2.1) ...
-Selecting previously unselected package libgtk2.0-0:amd64.
-Preparing to unpack .../17-libgtk2.0-0_2.24.33-2ubuntu2.1_amd64.deb ...
-Unpacking libgtk2.0-0:amd64 (2.24.33-2ubuntu2.1) ...
-Selecting previously unselected package libgail18:amd64.
-Preparing to unpack .../18-libgail18_2.24.33-2ubuntu2.1_amd64.deb ...
-Unpacking libgail18:amd64 (2.24.33-2ubuntu2.1) ...
-Selecting previously unselected package libgail-common:amd64.
-Preparing to unpack .../19-libgail-common_2.24.33-2ubuntu2.1_amd64.deb ...
-Unpacking libgail-common:amd64 (2.24.33-2ubuntu2.1) ...
-Selecting previously unselected package libgtk2.0-bin.
-Preparing to unpack .../20-libgtk2.0-bin_2.24.33-2ubuntu2.1_amd64.deb ...
-Unpacking libgtk2.0-bin (2.24.33-2ubuntu2.1) ...
-Selecting previously unselected package librsvg2-common:amd64.
-Preparing to unpack .../21-librsvg2-common_2.52.5+dfsg-3ubuntu0.2_amd64.deb ...
-Unpacking librsvg2-common:amd64 (2.52.5+dfsg-3ubuntu0.2) ...
-Selecting previously unselected package libxt-dev:amd64.
-Preparing to unpack .../22-libxt-dev_1%3a1.2.1-1_amd64.deb ...
-Unpacking libxt-dev:amd64 (1:1.2.1-1) ...
-Selecting previously unselected package openjdk-17-jre-headless:amd64.
-Preparing to unpack .../23-openjdk-17-jre-headless_17.0.19+10-1~22.04.2_amd64.deb ...
-Unpacking openjdk-17-jre-headless:amd64 (17.0.19+10-1~22.04.2) ...
-Selecting previously unselected package openjdk-17-jre:amd64.
-Preparing to unpack .../24-openjdk-17-jre_17.0.19+10-1~22.04.2_amd64.deb ...
-Unpacking openjdk-17-jre:amd64 (17.0.19+10-1~22.04.2) ...
-Selecting previously unselected package openjdk-17-jdk-headless:amd64.
-Preparing to unpack .../25-openjdk-17-jdk-headless_17.0.19+10-1~22.04.2_amd64.deb ...
-Unpacking openjdk-17-jdk-headless:amd64 (17.0.19+10-1~22.04.2) ...
-Selecting previously unselected package openjdk-17-jdk:amd64.
-Preparing to unpack .../26-openjdk-17-jdk_17.0.19+10-1~22.04.2_amd64.deb ...
-Unpacking openjdk-17-jdk:amd64 (17.0.19+10-1~22.04.2) ...
-Setting up session-migration (0.3.6) ...
-Created symlink /etc/systemd/user/graphical-session-pre.target.wants/session-migration.service → /usr/lib/systemd/user/session-migration.service.
-Setting up wget (1.21.2-2ubuntu1.5) ...
-Setting up libxtst6:amd64 (2:1.2.3-1build4) ...
-Setting up libxxf86dga1:amd64 (2:1.1.5-0ubuntu3) ...
-Setting up libatspi2.0-0:amd64 (2.44.0-3) ...
-Setting up libxt-dev:amd64 (1:1.2.1-1) ...
-Setting up fonts-dejavu-core (2.37-2build1) ...
-Setting up librsvg2-common:amd64 (2.52.5+dfsg-3ubuntu0.2) ...
-Setting up openjdk-17-jre-headless:amd64 (17.0.19+10-1~22.04.2) ...
-Setting up libatk1.0-data (2.36.0-3build1) ...
-Setting up fonts-dejavu-extra (2.37-2build1) ...
-Setting up libgtk2.0-common (2.24.33-2ubuntu2.1) ...
-Setting up libatk1.0-0:amd64 (2.36.0-3build1) ...
-Setting up libxcomposite1:amd64 (1:0.4.5-1build2) ...
-Setting up gsettings-desktop-schemas (42.0-1ubuntu1) ...
-Setting up libgtk2.0-0:amd64 (2.24.33-2ubuntu2.1) ...
-Setting up libatk-bridge2.0-0:amd64 (2.38.0-3) ...
-Setting up openjdk-17-jdk-headless:amd64 (17.0.19+10-1~22.04.2) ...
-Setting up libgail18:amd64 (2.24.33-2ubuntu2.1) ...
-Setting up libgtk2.0-bin (2.24.33-2ubuntu2.1) ...
-Setting up x11-utils (7.7+5build2) ...
-Setting up libatk-wrapper-java (0.38.0-5build1) ...
-Setting up libgail-common:amd64 (2.24.33-2ubuntu2.1) ...
-Setting up openjdk-17-jre:amd64 (17.0.19+10-1~22.04.2) ...
-Setting up openjdk-17-jdk:amd64 (17.0.19+10-1~22.04.2) ...
-update-alternatives: using /usr/lib/jvm/java-17-openjdk-amd64/bin/jconsole to provide /usr/bin/jconsole (jconsole) in auto mode
-Setting up libatk-wrapper-java-jni:amd64 (0.38.0-5build1) ...
-Processing triggers for libgdk-pixbuf-2.0-0:amd64 (2.42.8+dfsg-1ubuntu0.5) ...
-Processing triggers for mailcap (3.70+nmu1ubuntu1.22.04.1) ...
-Processing triggers for fontconfig (2.13.1-4.2ubuntu5) ...
-Processing triggers for hicolor-icon-theme (0.17-2) ...
-Processing triggers for libglib2.0-0:amd64 (2.72.4-0ubuntu2.9) ...
-Processing triggers for libc-bin (2.35-0ubuntu3.14) ...
-
-/sbin/ldconfig.real: /usr/local/lib/libtbbmalloc_proxy.so.2 is not a symbolic link
-
-/sbin/ldconfig.real: /usr/local/lib/libur_adapter_level_zero_v2.so.0 is not a symbolic link
-
-/sbin/ldconfig.real: /usr/local/lib/libtbbbind_2_5.so.3 is not a symbolic link
-
-/sbin/ldconfig.real: /usr/local/lib/libtbbmalloc.so.2 is not a symbolic link
-
-/sbin/ldconfig.real: /usr/local/lib/libur_loader.so.0 is not a symbolic link
-
-/sbin/ldconfig.real: /usr/local/lib/libur_adapter_level_zero.so.0 is not a symbolic link
-
-/sbin/ldconfig.real: /usr/local/lib/libtcm.so.1 is not a symbolic link
-
-/sbin/ldconfig.real: /usr/local/lib/libhwloc.so.15 is not a symbolic link
-
-/sbin/ldconfig.real: /usr/local/lib/libtbbbind_2_0.so.3 is not a symbolic link
-
-Processing triggers for man-db (2.10.2-1) ...
-Setting up at-spi2-core (2.44.0-3) ...
-[ OK ] Base packages installed.
-[INFO] Using JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-openjdk version "17.0.19" 2026-04-21
-OpenJDK Runtime Environment (build 17.0.19+10-1-22.04.2-Ubuntu)
-OpenJDK 64-Bit Server VM (build 17.0.19+10-1-22.04.2-Ubuntu, mixed mode, sharing)
-[ OK ] OpenJDK 17.0.19 configured.
-[INFO] Downloading Android command-line tools 15859902...
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     71  173M   71  123M    0     0   232M      0 --:--:-- --:--:-- --:--:--  23100  173M  100  173M    0     0   238M      0 --:--:-- --:--:-- --:--:--  238M
-[ OK ] Android command-line tools installed.
-[INFO] Accepting Android SDK licenses...
-WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
-The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
-To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
-
-[ OK ] Android SDK licenses accepted.
-[ OK ] Android SDK license step completed.
-[INFO] Installing Android SDK packages...
-WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
-The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
-To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
-
-Loading package information...                                              Loading local repository...                                                 [                                       ] 3% Loading local repository...    ndroid-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 53% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 54% Unzipping... android-13/data/r[=====================                  ] 55% Unzipping... android-13/data/r[=====================                  ] 55% Unzipping... android-13/data/r[=====================                  ] 55% Unzipping... android-13/data/r[=====================                  ] 55% Unzipping... android-13/data/c[=====================                  ] 55% Unzipping... android-13/data/a[=====================                  ] 55% Unzipping... android-13/sdk.pr[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/skins/[=====================                  ] 55% Unzipping... android-13/framew[===========================            ] 70% Unzipping... android-13/framew[===========================            ] 70% Installing Android SDK Platfor[===========================            ] 70% Downloading platform-tools_r37[============================           ] 70% Downloading platform-tools_r37[============================           ] 71% Downloading platform-tools_r37[============================           ] 72% Downloading platform-tools_r37[=============================          ] 73% Downloading platform-tools_r37[=============================          ] 74% Downloading platform-tools_r37[=============================          ] 75% Downloading platform-tools_r37[==============================         ] 75% Downloading platform-tools_r37[==============================         ] 76% Downloading platform-tools_r37[==============================         ] 77% Downloading platform-tools_r37[==============================         ] 77% Unzipping... android-13/framew[==============================         ] 77% Unzipping... platform-tools/NO[===============================        ] 78% Unzipping... platform-tools/NO[===============================        ] 78% Unzipping... platform-tools/ad[===============================        ] 79% Unzipping... platform-tools/ad[===============================        ] 80% Unzipping... platform-tools/ad[================================       ] 80% Unzipping... platform-tools/ad[================================       ] 81% Unzipping... platform-tools/ad[================================       ] 81% Unzipping... platform-tools/et[================================       ] 82% Unzipping... platform-tools/et[================================       ] 82% Unzipping... platform-tools/fa[=================================      ] 83% Unzipping... platform-tools/fa[=================================      ] 83% Unzipping... platform-tools/hp[=================================      ] 83% Unzipping... platform-tools/li[=================================      ] 83% Unzipping... platform-tools/ma[=================================      ] 83% Unzipping... platform-tools/mk[=================================      ] 84% Unzipping... platform-tools/mk[=================================      ] 84% Unzipping... platform-tools/so[=================================      ] 84% Unzipping... platform-tools/sq[=================================      ] 85% Unzipping... platform-tools/sq[=======================================] 100% Unzipping... platform-tools/sqlit
-
-[ OK ] Android SDK packages installed.
-[INFO] Downloading Gradle 8.4...
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--    100   169  100   169    0     0   2190      0 --:--:-- --:--:-- --:--:--  2194
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--      0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
- 53  124M   53 66.5M    0     0  45.5M      0  0:00:02  0:00:01  0:00:01 45.100  124M  100  124M    0     0  61.8M      0  0:00:02  0:00:02 --:--:--  104M
-[ OK ] Gradle 8.4 installed.
-[INFO] Downloading Kotlin compiler 1.9.0...
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--      0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
-  0 76.3M    0  191k    0     0   239k      0  0:05:26 --:--:--  0:05:26  23 65 76.3M   65 50.0M    0     0  27.6M      0  0:00:02  0:00:01  0:00:01 49.100 76.3M  100 76.3M    0     0  28.7M      0  0:00:02  0:00:02 --:--:-- 41.0M
-[ OK ] Kotlin compiler 1.9.0 installed.
-[INFO] Writing persistent Colab environment file...
-[ OK ] Environment file created at /root/.android-colab-env.
 
 ============================================================
  Verifying Android build environment
@@ -866,30 +603,6 @@ Ant:          Apache Ant(TM) version 1.10.13 compiled on January 4 2023
 JVM:          17.0.19 (Ubuntu 17.0.19+10-1-22.04.2-Ubuntu)
 OS:           Linux 6.6.122+ amd64
 [ OK ] Gradle 8.4
-
-[INFO] Kotlin:
-info: kotlinc-jvm 1.9.0 (JRE 17.0.19+10-1-22.04.2-Ubuntu)
-[ OK ] Kotlin compiler 1.9.0
-
-[INFO] ADB:
-Android Debug Bridge version 1.0.41
-Version 37.0.1-15733141
-Installed as /root/android-sdk/platform-tools/adb
-Running on Linux 6.6.122+ (x86_64)
-
-[INFO] SDK manager:
-WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
-The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
-To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
-
-22.0
-
-[ OK ] Required Android SDK packages verified.
-
-[INFO] Installed Android SDK packages:
-WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
-The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
-To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
 
 Loading package information...                                              Loading local repository...                                                 [=========                              ] 25% Loading local repository...   Installed packages:
   Path                 | Version | Description                    | Location            
@@ -1713,3 +1426,26 @@ ga`Xq|t q          *]<~`Vb3rqz,GeUR!38@z5eB5A#L<5e3_V'
 
 Error: Unable to access jarfile ./gradlew/../gradle/wrapper/gradle-wrapper.jar
 /content/COLAB-android-dev/scripts/remote# 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

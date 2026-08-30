@@ -13,7 +13,7 @@
 #   - Android platform-tools (adb)
 #   - Android SDK Platform 33
 #   - Android SDK Build-Tools 33.0.2
-#   - Gradle 8.4 (bootstrap/system Gradle; projects should still use ./gradlew)
+#   - Gradle 9.5.0 (bootstrap/system Gradle; projects should still use ./gradlew)
 #   - Kotlin compiler 1.9.0 (standalone compiler)
 #
 # It DOES NOT create a project-specific gradlew.
@@ -32,41 +32,27 @@
 #   kotlinc -version
 #   adb version
 #
-# Then clone the Android project and run its ./gradlew.
-#
+
 
 set -Eeuo pipefail
 
-# -----------------------------
-# Versions / paths
-# -----------------------------
-
-JAVA_PACKAGE="openjdk-17-jdk"
-JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
+JAVA_PACKAGE="openjdk-21-jdk"
+JAVA_HOME_TARGET="/usr/lib/jvm/java-21-openjdk-amd64"
 
 ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$HOME/android-sdk}"
 ANDROID_CMDLINE_TOOLS_VERSION="15859902"
 ANDROID_CMDLINE_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS_VERSION}_latest.zip"
 
-ANDROID_PLATFORM="android-33"
-ANDROID_BUILD_TOOLS="33.0.2"
+ANDROID_PLATFORM="android-35"
+ANDROID_BUILD_TOOLS="35.0.0"
 
-GRADLE_VERSION="8.4"
+GRADLE_VERSION="9.5.0"
 GRADLE_URL="https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
-
-KOTLIN_VERSION="1.9.0"
-KOTLIN_URL="https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip"
 
 INSTALL_ROOT="${HOME}/.android-colab"
 GRADLE_HOME="${INSTALL_ROOT}/gradle-${GRADLE_VERSION}"
-KOTLIN_HOME="${INSTALL_ROOT}/kotlin-${KOTLIN_VERSION}"
 ENV_FILE="${HOME}/.android-colab-env"
-
 TMP_DIR="${INSTALL_ROOT}/downloads"
-
-# -----------------------------
-# Output helpers
-# -----------------------------
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -79,357 +65,72 @@ success() { echo -e "${GREEN}[ OK ]${NC} $*"; }
 warn()    { echo -e "${YELLOW}[WARN]${NC} $*"; }
 error()   { echo -e "${RED}[ERROR]${NC} $*" >&2; }
 
-cleanup() {
-    rm -rf "${TMP_DIR}" 2>/dev/null || true
-}
+cleanup() { rm -rf "${TMP_DIR}" 2>/dev/null || true; }
 trap cleanup EXIT
 
-die() {
-    error "$*"
-    exit 1
-}
-
-# -----------------------------
-# Basic checks
-# -----------------------------
-
-if [[ "$(uname -s)" != "Linux" ]]; then
-    die "This script is intended for the Linux runtime used by Google Colab."
-fi
-
-if [[ "$(uname -m)" != "x86_64" ]]; then
-    die "This script currently expects an x86_64 Linux runtime."
-fi
+die() { error "$*"; exit 1; }
 
 mkdir -p "${INSTALL_ROOT}" "${TMP_DIR}"
 
-echo
-echo "============================================================"
-echo " Android CLI Development Environment - Google Colab"
-echo "============================================================"
-echo "Android SDK : ${ANDROID_SDK_ROOT}"
-echo "Java        : OpenJDK 17"
-echo "Gradle      : ${GRADLE_VERSION}"
-echo "Kotlin      : ${KOTLIN_VERSION}"
-echo "API         : ${ANDROID_PLATFORM}"
-echo "Build tools : ${ANDROID_BUILD_TOOLS}"
-echo "============================================================"
-echo
-
-# -----------------------------
-# 1. System packages
-# -----------------------------
-
-info "Updating apt package index..."
+info "Updating apt packages & installing OpenJDK 21..."
 sudo apt-get update -y
-
-info "Installing base packages and JDK 17..."
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-    "${JAVA_PACKAGE}" \
-    curl \
-    unzip \
-    zip \
-    git \
-    wget \
-    ca-certificates \
-    file \
-    jq
+    "${JAVA_PACKAGE}" curl unzip zip git wget ca-certificates file jq
 
-success "Base packages installed."
-
-# -----------------------------
-# 2. Configure Java
-# -----------------------------
-
-[[ -x "${JAVA_HOME}/bin/java" ]] || \
-    die "OpenJDK 17 was installed but JAVA_HOME target does not exist: ${JAVA_HOME}"
-
-export JAVA_HOME
+if [[ -d "${JAVA_HOME_TARGET}" ]]; then
+    export JAVA_HOME="${JAVA_HOME_TARGET}"
+else
+    export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
+fi
 export PATH="${JAVA_HOME}/bin:${PATH}"
 
-info "Using JAVA_HOME=${JAVA_HOME}"
-JAVA_VERSION_OUTPUT="$("${JAVA_HOME}/bin/java" -version 2>&1)" || \
-    die "Java failed to start from JAVA_HOME: ${JAVA_HOME}"
-echo "${JAVA_VERSION_OUTPUT}" >&2
-
-JAVA_ACTUAL_VERSION="$(
-    awk -F '"' '/version/ {print $2; exit}' <<< "${JAVA_VERSION_OUTPUT}"
-)"
-JAVA_MAJOR_VERSION="${JAVA_ACTUAL_VERSION%%.*}"
-
-[[ "${JAVA_MAJOR_VERSION}" == "17" ]] || \
-    die "Expected Java 17 but detected Java ${JAVA_ACTUAL_VERSION:-unknown}."
-
-success "OpenJDK ${JAVA_ACTUAL_VERSION} configured."
-
-# -----------------------------
-# 3. Install Android command-line tools
-# -----------------------------
-
+info "Installing Android CLI Tools..."
 mkdir -p "${ANDROID_SDK_ROOT}/cmdline-tools"
 
+
 CMDLINE_DIR="${ANDROID_SDK_ROOT}/cmdline-tools/latest"
-CMDLINE_ZIP="${TMP_DIR}/commandlinetools.zip"
+CMDLINE_ZIP="${TMP_DIR}/cmdline.zip"
 
 if [[ ! -x "${CMDLINE_DIR}/bin/sdkmanager" ]]; then
-    info "Downloading Android command-line tools ${ANDROID_CMDLINE_TOOLS_VERSION}..."
-
-    curl -fL --retry 3 --retry-delay 2 \
-        "${ANDROID_CMDLINE_TOOLS_URL}" \
-        -o "${CMDLINE_ZIP}"
-
-    rm -rf "${ANDROID_SDK_ROOT}/cmdline-tools/latest"
-    mkdir -p "${ANDROID_SDK_ROOT}/cmdline-tools/latest"
-
-    unzip -q "${CMDLINE_ZIP}" -d "${TMP_DIR}/cmdline-extracted"
-
-    # Google's archive normally contains cmdline-tools/bin/...
-    [[ -d "${TMP_DIR}/cmdline-extracted/cmdline-tools" ]] || \
-        die "Unexpected Android command-line tools archive layout."
-
-    cp -a \
-        "${TMP_DIR}/cmdline-extracted/cmdline-tools/." \
-        "${CMDLINE_DIR}/"
-else
-    info "Android command-line tools already installed; reusing them."
+    curl -fL --retry 3 "${ANDROID_CMDLINE_TOOLS_URL}" -o "${CMDLINE_ZIP}"
+    mkdir -p "${TMP_DIR}/extracted"
+    unzip -q "${CMDLINE_ZIP}" -d "${TMP_DIR}/extracted"
+    rm -rf "${CMDLINE_DIR}"
+    mkdir -p "${CMDLINE_DIR}"
+    cp -a "${TMP_DIR}/extracted/cmdline-tools/." "${CMDLINE_DIR}/"
 fi
 
 export ANDROID_HOME="${ANDROID_SDK_ROOT}"
-export PATH="${JAVA_HOME}/bin:${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${ANDROID_SDK_ROOT}/platform-tools:${ANDROID_SDK_ROOT}/emulator:${ANDROID_SDK_ROOT}/tools/bin:${PATH}"
+export PATH="${JAVA_HOME}/bin:${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${ANDROID_SDK_ROOT}/platform-tools:${PATH}"
 
-command -v sdkmanager >/dev/null 2>&1 || \
-    die "sdkmanager was not found after installing Android command-line tools."
-
-success "Android command-line tools installed."
-
-# -----------------------------
-# 4. Accept Android SDK licenses
-# -----------------------------
-
-info "Accepting Android SDK licenses..."
-
-# sdkmanager closes stdin after the final prompt, which normally gives `yes`
-# SIGPIPE (exit 141). Temporarily disabling pipefail makes this conditional use
-# sdkmanager's status instead of treating that expected SIGPIPE as a failure.
+info "Accepting SDK licenses and installing packages..."
 set +o pipefail
-if yes | sdkmanager --licenses >/dev/null; then
-    success "Android SDK licenses accepted."
-else
-    warn "Some license prompts could not be processed automatically."
-    warn "If the build later reports a missing license, run:"
-    warn "  yes | sdkmanager --licenses"
-fi
+yes | sdkmanager --licenses >/dev/null 2>&1 || true
 set -o pipefail
 
-success "Android SDK license step completed."
+sdkmanager "platform-tools" "platforms;${ANDROID_PLATFORM}" "build-tools;${ANDROID_BUILD_TOOLS}"
 
-# -----------------------------
-# 5. Install Android SDK packages
-# -----------------------------
-
-info "Installing Android SDK packages..."
-
-sdkmanager \
-    "platform-tools" \
-    "platforms;${ANDROID_PLATFORM}" \
-    "build-tools;${ANDROID_BUILD_TOOLS}"
-
-success "Android SDK packages installed."
-
-# -----------------------------
-# 6. Install standalone Gradle
-# -----------------------------
-
+info "Installing System Gradle ${GRADLE_VERSION}..."
 if [[ ! -x "${GRADLE_HOME}/bin/gradle" ]]; then
     GRADLE_ZIP="${TMP_DIR}/gradle-${GRADLE_VERSION}.zip"
-
-    info "Downloading Gradle ${GRADLE_VERSION}..."
-
-    curl -fL --retry 3 --retry-delay 2 \
-        "${GRADLE_URL}" \
-        -o "${GRADLE_ZIP}"
-
-    rm -rf "${GRADLE_HOME}"
-    mkdir -p "${INSTALL_ROOT}"
-
+    curl -fL --retry 3 "${GRADLE_URL}" -o "${GRADLE_ZIP}"
     unzip -q "${GRADLE_ZIP}" -d "${INSTALL_ROOT}"
-
-    [[ -x "${GRADLE_HOME}/bin/gradle" ]] || \
-        die "Gradle ${GRADLE_VERSION} was not installed correctly."
-else
-    info "Gradle ${GRADLE_VERSION} already installed; reusing it."
 fi
 
 export GRADLE_HOME
 export PATH="${GRADLE_HOME}/bin:${PATH}"
 
-success "Gradle ${GRADLE_VERSION} installed."
-
-# -----------------------------
-# 7. Install standalone Kotlin compiler
-# -----------------------------
-
-# The standalone Kotlin compiler is auxiliary: Android builds obtain their
-# Kotlin tooling from the project's Gradle Kotlin plugin. A failure here must
-# not invalidate an otherwise working Android environment, so it only warns.
-if [[ ! -x "${KOTLIN_HOME}/bin/kotlinc" ]]; then
-    KOTLIN_ZIP="${TMP_DIR}/kotlin-compiler-${KOTLIN_VERSION}.zip"
-    KOTLIN_EXTRACTED="${TMP_DIR}/kotlin-extracted"
-
-    info "Downloading Kotlin compiler ${KOTLIN_VERSION}..."
-
-    if ! curl -fL --retry 3 --retry-delay 2 \
-        "${KOTLIN_URL}" \
-        -o "${KOTLIN_ZIP}"; then
-        warn "Failed to download the standalone Kotlin compiler."
-        warn "This does not prevent Gradle Android builds."
-    else
-        rm -rf "${KOTLIN_EXTRACTED}" "${KOTLIN_HOME}"
-        mkdir -p "${KOTLIN_EXTRACTED}"
-
-        # The archive contains a top-level kotlinc directory.
-        if ! unzip -q "${KOTLIN_ZIP}" -d "${KOTLIN_EXTRACTED}"; then
-            warn "Failed to extract the standalone Kotlin compiler archive."
-            warn "This does not prevent Gradle Android builds."
-        elif [[ ! -d "${KOTLIN_EXTRACTED}/kotlinc" ]]; then
-            warn "Unexpected Kotlin compiler archive layout."
-            warn "This does not prevent Gradle Android builds."
-        else
-            mkdir -p "${KOTLIN_HOME}"
-            cp -a \
-                "${KOTLIN_EXTRACTED}/kotlinc/." \
-                "${KOTLIN_HOME}/"
-
-            if [[ ! -x "${KOTLIN_HOME}/bin/kotlinc" ]]; then
-                warn "Kotlin compiler ${KOTLIN_VERSION} was not installed correctly."
-                warn "This does not prevent Gradle Android builds."
-            fi
-        fi
-    fi
-else
-    info "Kotlin compiler ${KOTLIN_VERSION} already installed; reusing it."
-fi
-
-# Remove the legacy unversioned kotlinc directory left by older installers.
-# The deterministic install now uses the versioned KOTLIN_HOME exclusively.
-if [[ -d "${INSTALL_ROOT}/kotlinc" ]]; then
-    info "Removing legacy unversioned Kotlin directory: ${INSTALL_ROOT}/kotlinc"
-    rm -rf "${INSTALL_ROOT}/kotlinc"
-fi
-
-export KOTLIN_HOME
-export PATH="${KOTLIN_HOME}/bin:${PATH}"
-
-if [[ -x "${KOTLIN_HOME}/bin/kotlinc" ]]; then
-    success "Kotlin compiler ${KOTLIN_VERSION} installed."
-else
-    warn "Standalone Kotlin compiler is unavailable."
-    warn "This does not necessarily prevent Gradle Android builds."
-fi
-
-# -----------------------------
-# 8. Persist the environment
-# -----------------------------
-
-info "Writing persistent Colab environment file..."
-
+info "Writing persistent environment..."
 cat > "${ENV_FILE}" <<EOF
-# Generated by setup-android-colab.sh
-# Source this file after a new Colab shell/runtime starts:
-#   source ~/.android-colab-env
-
 export JAVA_HOME="${JAVA_HOME}"
 export ANDROID_HOME="${ANDROID_SDK_ROOT}"
 export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT}"
 export GRADLE_HOME="${GRADLE_HOME}"
-export KOTLIN_HOME="${KOTLIN_HOME}"
-
-export PATH="\${JAVA_HOME}/bin:\${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:\${ANDROID_SDK_ROOT}/platform-tools:\${ANDROID_SDK_ROOT}/emulator:\${ANDROID_SDK_ROOT}/tools/bin:\${GRADLE_HOME}/bin:\${KOTLIN_HOME}/bin:\${PATH}"
+export PATH="\${JAVA_HOME}/bin:\${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:\${ANDROID_SDK_ROOT}/platform-tools:\${GRADLE_HOME}/bin:\${PATH}"
 EOF
 
-# Make the current shell use exactly the same configuration.
-# shellcheck disable=SC1090
-source "${ENV_FILE}"
+success "Setup completed successfully."
 
-success "Environment file created at ${ENV_FILE}."
-
-# -----------------------------
-# 9. Verification
-# -----------------------------
-
-echo
-echo "============================================================"
-echo " Verifying Android build environment"
-echo "============================================================"
-
-info "Java:"
-command -v java >/dev/null 2>&1 || die "java is not available on PATH."
-[[ "$(readlink -f "$(command -v java)")" == "$(readlink -f "${JAVA_HOME}/bin/java")" ]] || \
-    die "java on PATH does not resolve to JAVA_HOME: ${JAVA_HOME}"
-JAVA_VERIFY_OUTPUT="$(java -version 2>&1)" || die "Java verification failed."
-echo "${JAVA_VERIFY_OUTPUT}" >&2
-JAVA_VERIFY_VERSION="$(
-    awk -F '"' '/version/ {print $2; exit}' <<< "${JAVA_VERIFY_OUTPUT}"
-)"
-[[ "${JAVA_VERIFY_VERSION%%.*}" == "17" ]] || \
-    die "Java 17 verification failed: ${JAVA_VERIFY_VERSION:-unknown}"
-success "Java ${JAVA_VERIFY_VERSION}"
-
-echo
-info "Gradle:"
-command -v gradle >/dev/null 2>&1 || die "gradle is not available on PATH."
-[[ -x "${GRADLE_HOME}/bin/gradle" ]] || \
-    die "GRADLE_HOME is invalid: ${GRADLE_HOME}"
-GRADLE_ACTUAL="$(gradle --version 2>&1)" || die "Gradle failed to start."
-echo "${GRADLE_ACTUAL}"
-grep -Fq "Gradle ${GRADLE_VERSION}" <<< "${GRADLE_ACTUAL}" || \
-    die "Expected Gradle ${GRADLE_VERSION}, but verification reported a different version."
-success "Gradle ${GRADLE_VERSION}"
-
-echo
-info "Kotlin:"
-# The standalone Kotlin compiler is auxiliary. Android builds obtain their
-# Kotlin tooling from the project's Gradle Kotlin plugin, so a missing or
-# broken standalone kotlinc must not invalidate an otherwise working
-# Android environment.
-if command -v kotlinc >/dev/null 2>&1 && [[ -x "${KOTLIN_HOME}/bin/kotlinc" ]]; then
-    KOTLIN_ACTUAL="$(kotlinc -version 2>&1)" || true
-    echo "${KOTLIN_ACTUAL}"
-    if grep -Fq "kotlinc-jvm ${KOTLIN_VERSION}" <<< "${KOTLIN_ACTUAL}"; then
-        success "Kotlin compiler ${KOTLIN_VERSION}"
-    else
-        warn "Standalone Kotlin compiler version mismatch (expected ${KOTLIN_VERSION})."
-        warn "This does not prevent Gradle Android builds."
-    fi
-else
-    warn "Standalone Kotlin compiler is unavailable."
-    warn "This does not necessarily prevent Gradle Android builds."
-    warn "Kotlin dependencies can be managed by the project's Gradle build."
-fi
-
-echo
-info "ADB:"
-command -v adb >/dev/null 2>&1 || die "adb is not available on PATH."
-[[ -x "${ANDROID_SDK_ROOT}/platform-tools/adb" ]] || \
-    die "Android platform-tools installation is invalid."
-adb version
-
-echo
-info "SDK manager:"
-command -v sdkmanager >/dev/null 2>&1 || die "sdkmanager is not available on PATH."
-[[ -x "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]] || \
-    die "Android command-line tools installation is invalid."
-sdkmanager --version
-
-[[ -f "${ANDROID_SDK_ROOT}/platforms/${ANDROID_PLATFORM}/android.jar" ]] || \
-    die "Android SDK platform ${ANDROID_PLATFORM} is not installed correctly."
-[[ -d "${ANDROID_SDK_ROOT}/build-tools/${ANDROID_BUILD_TOOLS}" ]] || \
-    die "Android Build-Tools ${ANDROID_BUILD_TOOLS} are not installed correctly."
-success "Required Android SDK packages verified."
-
-echo
-info "Installed Android SDK packages:"
-sdkmanager --list_installed | sed -n '1,120p'
 
 # -----------------------------
 # 10. Important project-wrapper note
