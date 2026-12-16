@@ -25,7 +25,10 @@
 
 set -Eeuo pipefail
 
-PROJECT_DIR="${ANDROID_PROJECT_DIR:-$PWD/android-project}"
+PROJECT_DIR="${ANDROID_PROJECT_DIR:-${PROJECT_DIR:-$PWD/android-project}}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=toolchain.env
+source "${SCRIPT_DIR}/toolchain.env"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -66,7 +69,7 @@ fi
 
 ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/root/android-sdk}}"
 ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
-GRADLE_HOME="${GRADLE_HOME:-$HOME/.android-colab/gradle-9.5.0}"
+GRADLE_HOME="${GRADLE_HOME:-$HOME/.android-colab/gradle-${GRADLE_VERSION}}"
 
 export ANDROID_SDK_ROOT
 export ANDROID_HOME
@@ -82,39 +85,46 @@ if [[ ! -f "settings.gradle" && ! -f "settings.gradle.kts" ]]; then
     die "No settings.gradle(.kts) found in project directory: ${PROJECT_DIR}"
 fi
 
-# Native, safe wrapper generation using global Gradle binary
+# Generate the project Wrapper in Colab using the shared toolchain pin.
 ensure_gradle_wrapper() {
     local wrapper_jar="${PROJECT_DIR}/gradle/wrapper/gradle-wrapper.jar"
     local wrapper_props="${PROJECT_DIR}/gradle/wrapper/gradle-wrapper.properties"
+    local wrapper_version_matches=false
 
-    if [[ ! -f "./gradlew" || ! -f "${wrapper_props}" || ! -f "${wrapper_jar}" ]]; then
-        info "Gradle wrapper files missing or invalid. Regenerating via system Gradle..."
+    if [[ -f "${wrapper_props}" ]] && \
+       grep -Fq "gradle-${GRADLE_VERSION}-bin.zip" "${wrapper_props}"; then
+        wrapper_version_matches=true
+    fi
+
+    if [[ ! -f "./gradlew" || ! -f "${wrapper_props}" || ! -f "${wrapper_jar}" || \
+          "${wrapper_version_matches}" != true ]]; then
+        info "Gradle wrapper files missing or invalid. Generating them in the Colab checkout..."
 
         if command -v gradle >/dev/null 2>&1; then
-            gradle wrapper --gradle-version=9.5.0
+            gradle wrapper --gradle-version="${GRADLE_VERSION}" --distribution-type=bin
         else
             die "System Gradle binary not found in PATH. Run setup-android-colab.sh first."
         fi
 
         chmod +x ./gradlew
-        success "Gradle Wrapper successfully generated for version 9.5.0."
+        success "Gradle Wrapper generated for version ${GRADLE_VERSION}."
     fi
+
+    [[ -f "./gradlew" && -f "${wrapper_props}" && -f "${wrapper_jar}" ]] || \
+        die "Gradle did not generate all required Wrapper files."
 }
 
 ensure_gradle_wrapper
 chmod +x ./gradlew
 
-# Setup local.properties with SDK location
+# Write the Colab SDK path. This file is ignored by the app repository.
 LOCAL_PROPERTIES="${PROJECT_DIR}/local.properties"
-if [[ ! -f "${LOCAL_PROPERTIES}" ]]; then
-    info "Creating local.properties with Android SDK location."
-    printf 'sdk.dir=%s\n' "${ANDROID_SDK_ROOT}" > "${LOCAL_PROPERTIES}"
-fi
+printf 'sdk.dir=%s\n' "${ANDROID_SDK_ROOT}" > "${LOCAL_PROPERTIES}"
 
 info "Android SDK: ${ANDROID_SDK_ROOT}"
 info "ANDROID_HOME: ${ANDROID_HOME}"
 
-COMMAND="${1:-}"
+COMMAND="${1:-build}"
 
 case "${COMMAND}" in
     build|debug)
@@ -122,6 +132,18 @@ case "${COMMAND}" in
         ;;
     release)
         ./gradlew assembleRelease
+        ;;
+    test)
+        ./gradlew test
+        ;;
+    lint)
+        ./gradlew lint
+        ;;
+    check)
+        ./gradlew check
+        ;;
+    deps)
+        ./gradlew dependencies
         ;;
     clean)
         ./gradlew clean
@@ -137,7 +159,8 @@ case "${COMMAND}" in
         ./gradlew "$@"
         ;;
     *)
-        die "Usage: $0 {build|debug|release|clean|tasks|verify|gradle ...}"
+        usage
+        exit 2
         ;;
 esac
 

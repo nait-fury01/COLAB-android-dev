@@ -16,8 +16,9 @@
 # If it already exists, the script verifies that it is a Git repository,
 # fetches the requested branch, and fast-forwards it.
 #
-# The script intentionally does NOT copy build/ or .gradle/ artifacts.
-# Those are generated locally by Gradle in the Colab workspace.
+# The script intentionally does NOT require a Gradle Wrapper. Colab generates
+# it in the synchronized checkout immediately before the first Gradle task.
+# Build state and artifacts stay in the disposable Colab workspace.
 #
 
 set -Eeuo pipefail
@@ -99,17 +100,20 @@ fi
 
 cd "${PROJECT_DIR}"
 
-# Verify that the Android Gradle project is present.
-# [[ -f "./gradlew" ]] || \
-#     die "Repository does not contain ./gradlew. This does not appear to be a complete Gradle project."
+# Verify project source/configuration while allowing the wrapper to be absent.
+[[ -f "./settings.gradle" || -f "./settings.gradle.kts" ]] || \
+    die "No settings.gradle(.kts) found in the synchronized project."
+[[ -f "./build.gradle" || -f "./build.gradle.kts" ]] || \
+    die "No root build.gradle(.kts) found in the synchronized project."
+[[ -d "./app" ]] || die "No ./app module found in the synchronized project."
 
-# [[ -f "./settings.gradle" || -f "./settings.gradle.kts" ]] || \
-#     warn "No settings.gradle/settings.gradle.kts found."
+TRACKED_WRAPPER_FILES="$(git ls-files -- gradlew gradlew.bat gradle/wrapper)"
+[[ -z "${TRACKED_WRAPPER_FILES}" ]] || \
+    die "The app repository tracks Gradle Wrapper files. Remove them from the local app repository; Colab generates the Wrapper remotely."
 
-[[ -d "./app" ]] || \
-    warn "No ./app directory found. Verify that this is the intended Android project."
-
-# chmod +x ./gradlew
+if [[ ! -f "./gradlew" ]]; then
+    info "Gradle Wrapper is absent as expected; android-build.sh will generate it in Colab."
+fi
 
 echo
 echo "============================================================"
@@ -126,4 +130,4 @@ info "Working tree:"
 git status --short --branch
 
 echo
-info "Project files ready for ./gradlew."
+info "Project source is ready for the Colab build stage."

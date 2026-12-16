@@ -6,15 +6,14 @@ set -euo pipefail
 # Remote Android Dev - Kotlin + Compose Project Generator
 # ============================================================================
 #
-# Creates a new Android project from the canonical template stored in:
-#   https://github.com/nait-furry/Remote-Android-Dev
+# Creates a new Android project from the canonical template stored in this repo.
 #
 # Current template:
-#   android-kotlin-compose-template/
+#   templates/android-kotlin-compose-template/
 #
 # Responsibilities:
 #   - validate project input
-#   - fetch the canonical template
+#   - load the canonical template stored in this repository
 #   - collect configuration
 #   - confirm configuration
 #   - transform the template
@@ -28,16 +27,10 @@ set -euo pipefail
 #   - push to the Git remote
 # ============================================================================
 
-readonly TEMPLATE_REPO="https://github.com/nait-furry/Remote-Android-Dev.git"
 readonly TEMPLATE_DIR_NAME="android-kotlin-compose-template"
-readonly TEMP_PREFIX="remote-android-dev-template"
-
-cleanup() {
-    if [[ -n "${WORK_DIR:-}" && -d "${WORK_DIR:-}" ]]; then
-        rm -rf "$WORK_DIR"
-    fi
-}
-trap cleanup EXIT
+readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
+readonly TEMPLATE_DIR="${REPO_ROOT}/templates/${TEMPLATE_DIR_NAME}"
 
 die() {
     printf 'Error: %s\n' "$*" >&2
@@ -373,22 +366,14 @@ case "${CONFIRM,,}" in
 esac
 
 # ---------------------------------------------------------------------------
-# 4. Fetch canonical template
+# 4. Load the canonical local template
 # ---------------------------------------------------------------------------
 
-WORK_DIR="$(mktemp -d -t "$TEMP_PREFIX.XXXXXX")"
-TEMPLATE_REPO_DIR="$WORK_DIR/repository"
-
 printf '\n'
-info "Fetching canonical template..."
-
-git clone --quiet --depth 1 "$TEMPLATE_REPO" "$TEMPLATE_REPO_DIR" ||
-    die "Unable to clone template repository."
-
-TEMPLATE_DIR="$TEMPLATE_REPO_DIR/$TEMPLATE_DIR_NAME"
+info "Using canonical template: $TEMPLATE_DIR"
 
 [[ -d "$TEMPLATE_DIR" ]] ||
-    die "Template directory not found in repository: $TEMPLATE_DIR_NAME"
+    die "Canonical template not found: $TEMPLATE_DIR"
 
 # Defensive check: the template itself must not contain generated state.
 [[ ! -d "$TEMPLATE_DIR/.gradle" ]] ||
