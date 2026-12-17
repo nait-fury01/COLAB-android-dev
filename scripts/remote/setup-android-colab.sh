@@ -59,7 +59,7 @@ set +o pipefail
 yes | sdkmanager --licenses >/dev/null 2>&1 || true
 set -o pipefail
 
-info "Installing platform tools, Android API 37, and Build Tools 36.0.0..."
+info "Installing platform tools, Android API 37.0, and Build Tools 36.0.0..."
 sdkmanager "platform-tools" "platforms;${ANDROID_PLATFORM}" "build-tools;${ANDROID_BUILD_TOOLS}"
 
 info "Installing bootstrap Gradle ${GRADLE_VERSION}..."

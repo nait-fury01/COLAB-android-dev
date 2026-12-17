@@ -27,4 +27,6 @@ SDK values must satisfy minimum API <= target API <= compile API.
 
 The build configuration pins Android Gradle Plugin 9.3.1, Kotlin/Compose
 compiler plugin 2.4.10, and Compose BOM 2026.08.00. Colab generates a Gradle
-9.5.0 wrapper and installs Android API 37 plus Build Tools 36.0.0.
+9.5.0 wrapper and installs Android API 37.0 (`platforms;android-37.0`) plus
+Build Tools 36.0.0. API 37's SDK Manager package uses the `37.0` suffix even
+though the project's `compileSdk` and `targetSdk` values are `37`.
